@@ -32,6 +32,20 @@ jobs:
           distribution: "microsoft"
           cache: "maven"
 
+      - name: Resolve Maven dependencies
+        run: |
+          for attempt in 1 2 3; do
+            if mvn -B -ntp dependency:go-offline; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "❌ 相依套件下載失敗，已達重試上限。"
+              exit 1
+            fi
+            echo "⚠️ 相依套件下載失敗，稍後重試（第 ${attempt} 次）。"
+            sleep $((attempt * 30))
+          done
+
       - name: Run Fetch Data Job
         # 執行 Task Mode，並抑制過多輸出 (-q)
         run: mvn spring-boot:run "-Dspring-boot.run.arguments=--job=fetch" -q
