@@ -58,7 +58,18 @@ jobs:
           NAME=$(echo "$RESULT" | jq -r '.name')
           DAYS=$(( ( $(date -u -d "${DATE:0:4}-${DATE:4:2}-${DATE:6:2}" +%s) - $(date -u -d "${TODAY:0:4}-${TODAY:4:2}-${TODAY:6:2}" +%s) ) / 86400 ))
 
-          TEXT="【重要】距離放假 $(fmt "$START")~$(fmt "$END") (${NAME}) 還有 ${DAYS} 天，還不快規劃怎麼喝！"
+          MESSAGES=(
+            "還不快規劃怎麼喝！"
+            "酒單先研究起來，假期才不會選擇困難！"
+            "快找酒友暖身，假期碰杯不缺席！"
+            "假期倒數中，想好要開哪一瓶了嗎？"
+            "聚會可以先約，微醺行程也安排一下！"
+            "該想想要喝什麼了，別等放假才臨時抱佛腳！"
+            "假期的第一杯，現在就可以開始規劃！"
+            "酒友群組敲起來，假期喝一杯！"
+          )
+          REMINDER=${MESSAGES[$((RANDOM % ${#MESSAGES[@]}))]}
+          TEXT="【重要】距離放假 $(fmt "$START")~$(fmt "$END") (${NAME}) 還有 ${DAYS} 天，${REMINDER}"
           echo "發送內容：$TEXT"
 
           BODY=$(jq -n \
